@@ -11,6 +11,7 @@ const QuizSetup = ({ onStartQuiz, initialExamId = DEFAULT_EXAM_ID, onExamChange 
   const [questionCount, setQuestionCount] = useState(100)
   const [difficulty, setDifficulty] = useState('intermediate')
   const [isGenerating, setIsGenerating] = useState(false)
+  const [progress, setProgress] = useState(null)
   const [error, setError] = useState('')
 
   const exams = getAllExams()
@@ -54,7 +55,8 @@ const QuizSetup = ({ onStartQuiz, initialExamId = DEFAULT_EXAM_ID, onExamChange 
         examId,
         selectedDomains, 
         questionCount, 
-        difficulty
+        difficulty,
+        (done, total) => setProgress({ done, total })
       )
 
       const config = {
@@ -70,6 +72,7 @@ const QuizSetup = ({ onStartQuiz, initialExamId = DEFAULT_EXAM_ID, onExamChange 
       setError(err.message || 'Failed to generate questions. Please check your API key and try again.')
     } finally {
       setIsGenerating(false)
+      setProgress(null)
     }
   }
 
@@ -230,11 +233,40 @@ const QuizSetup = ({ onStartQuiz, initialExamId = DEFAULT_EXAM_ID, onExamChange 
             )}
           </button>
           
-          {isGenerating && (
-            <p className="text-sm text-gray-600 mt-2">
-              This may take 30-60 seconds depending on the number of questions...
-            </p>
-          )}
+          {isGenerating && (() => {
+            const done = progress?.done ?? 0
+            const total = progress?.total ?? questionCount
+            const percent = total > 0 ? Math.round((done / total) * 100) : 0
+            return (
+              <div className="max-w-md mx-auto mt-4 text-left">
+                <div className="flex justify-between text-sm text-gray-600 mb-1">
+                  <span>Generated {done} of {total} questions</span>
+                  <span className="font-medium text-aws-blue">{percent}%</span>
+                </div>
+                <div
+                  className="h-3 w-full bg-gray-200 rounded-full overflow-hidden"
+                  role="progressbar"
+                  aria-label="Question generation progress"
+                  aria-valuemin={0}
+                  aria-valuemax={total}
+                  aria-valuenow={done}
+                >
+                  {done === 0 ? (
+                    // Nothing back yet: questions arrive in batches, so pulse until the first lands
+                    <div className="h-full w-1/4 bg-aws-orange/60 rounded-full animate-pulse" />
+                  ) : (
+                    <div
+                      className="h-full bg-aws-orange rounded-full transition-all duration-500 ease-out"
+                      style={{ width: `${percent}%` }}
+                    />
+                  )}
+                </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  Questions are generated in parallel batches, so the bar moves in steps.
+                </p>
+              </div>
+            )
+          })()}
         </div>
       </div>
       
