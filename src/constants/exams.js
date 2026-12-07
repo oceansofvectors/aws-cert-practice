@@ -121,6 +121,78 @@ export const EXAMS = {
         ]
       }
     }
+  },
+
+  'AIP-C01': {
+    id: 'AIP-C01',
+    shortName: 'GenAI Developer',
+    name: 'AWS Certified Generative AI Developer - Professional',
+    secondsPerQuestion: 144, // real exam: 75 questions in 180 minutes
+    expertRole: 'AWS generative AI developer',
+    focus: 'design and implementation decisions for production generative AI applications on AWS',
+    questionPatterns: '"A company is building a generative AI application...", "Which solution will meet these requirements with the LEAST operational overhead?", "What should the developer do to reduce hallucinations / latency / cost..."',
+    keyFocusAreas: [
+      'Amazon Bedrock model selection and configuration, inference parameters, provisioned throughput, cross-Region inference, model customization vs prompting',
+      'RAG: Bedrock Knowledge Bases, chunking and embedding strategies (Titan embeddings), vector stores (OpenSearch vector/hybrid search, Aurora pgvector), reranking',
+      'Prompt engineering and Bedrock Prompt Management / Prompt Flows; structured output and prompt governance',
+      'Agentic AI: Bedrock Agents and AgentCore, Strands Agents, tool use, Model Context Protocol (MCP), Step Functions orchestration patterns',
+      'Bedrock Guardrails, PII detection (Comprehend, Macie), data privacy, IAM and KMS for GenAI workloads, responsible AI and governance',
+      'Deployment and integration: SageMaker AI endpoints and JumpStart, Lambda, API Gateway, streaming responses, EventBridge/SQS patterns',
+      'Cost and performance: token usage, caching, model right-sizing, batching; monitoring with CloudWatch, Bedrock model invocation logs, X-Ray',
+      'Evaluation and troubleshooting: Bedrock Model Evaluations, agent evaluation, hallucination and retrieval-quality diagnosis'
+    ],
+    domains: {
+      1: {
+        name: 'Foundation Model Integration, Data Management, and Compliance',
+        weight: 31,
+        subdomains: [
+          'Analyze requirements and design GenAI solutions',
+          'Select and configure FMs',
+          'Implement data validation and processing pipelines for FM consumption',
+          'Design and implement vector store solutions',
+          'Design retrieval mechanisms for FM augmentation',
+          'Implement prompt engineering strategies and governance for FM interactions'
+        ]
+      },
+      2: {
+        name: 'Implementation and Integration',
+        weight: 26,
+        subdomains: [
+          'Implement agentic AI solutions and tool integrations',
+          'Implement model deployment strategies',
+          'Design and implement enterprise integration architectures',
+          'Implement FM API integrations',
+          'Implement application integration patterns and development tools'
+        ]
+      },
+      3: {
+        name: 'AI Safety, Security, and Governance',
+        weight: 20,
+        subdomains: [
+          'Implement input and output safety controls',
+          'Implement data security and privacy controls',
+          'Implement AI governance and compliance mechanisms',
+          'Implement responsible AI principles'
+        ]
+      },
+      4: {
+        name: 'Operational Efficiency and Optimization for GenAI Applications',
+        weight: 12,
+        subdomains: [
+          'Implement cost optimization and resource efficiency strategies',
+          'Optimize application performance',
+          'Implement monitoring systems for GenAI applications'
+        ]
+      },
+      5: {
+        name: 'Testing, Validation, and Troubleshooting',
+        weight: 11,
+        subdomains: [
+          'Implement evaluation systems for GenAI',
+          'Troubleshoot GenAI applications'
+        ]
+      }
+    }
   }
 }
 
