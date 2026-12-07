@@ -1,5 +1,7 @@
 import OpenAI from 'openai'
-import { AWS_SAA_DOMAINS } from '../constants/awsDomains'
+import { getExam } from '../constants/exams'
+
+const MODEL = import.meta.env.VITE_OPENAI_MODEL || 'gpt-6-luna'
 
 class OpenAIService {
   constructor() {
@@ -19,12 +21,13 @@ class OpenAIService {
     this.isInitialized = true
   }
 
-  async generateQuestions(domains, questionCount = 100, difficulty = 'intermediate') {
+  async generateQuestions(examId, domains, questionCount = 100, difficulty = 'intermediate') {
     if (!this.isInitialized) {
       throw new Error('OpenAI service not initialized. Please provide an API key.')
     }
 
-    const selectedDomains = domains.map(d => AWS_SAA_DOMAINS[d])
+    const exam = getExam(examId)
+    const selectedDomains = domains.map(d => exam.domains[d])
     const questionsPerDomain = Math.floor(questionCount / domains.length)
     const remainingQuestions = questionCount % domains.length
 
@@ -35,23 +38,26 @@ class OpenAIService {
       const domainNumber = domains[i]
       const questionsForThisDomain = questionsPerDomain + (i < remainingQuestions ? 1 : 0)
 
-      const prompt = this.createPrompt(domain, domainNumber, questionsForThisDomain, difficulty)
+      const prompt = this.createPrompt(exam, domain, domainNumber, questionsForThisDomain, difficulty)
       
       try {
         const response = await this.client.chat.completions.create({
-          model: "gpt-4o-mini",
+          model: MODEL,
           messages: [
             {
               role: "system",
-              content: "You are an expert AWS Solutions Architect who creates challenging and realistic practice questions for the AWS SAA-C03 certification exam. You MUST respond with ONLY valid JSON in the exact format specified. Do not include any explanatory text, markdown formatting, or code blocks. Start your response directly with { and end with }."
+              content: `You are an expert ${exam.expertRole} who creates challenging and realistic practice questions for the ${exam.name} (${exam.id}) certification exam. You MUST respond with ONLY valid JSON in the exact format specified. Do not include any explanatory text, markdown formatting, or code blocks. Start your response directly with { and end with }.`
             },
             {
               role: "user", 
               content: prompt
             }
           ],
-          temperature: 0.7,
-          max_tokens: 6000
+          // gpt-6-luna is a reasoning model: it takes max_completion_tokens (which
+          // includes reasoning tokens) instead of max_tokens, and no temperature.
+          reasoning_effort: 'low',
+          response_format: { type: 'json_object' },
+          max_completion_tokens: 16000
         })
 
         let questionsText = response.choices[0].message.content.trim()
@@ -104,14 +110,14 @@ class OpenAIService {
     return this.shuffleArray(allQuestions)
   }
 
-  createPrompt(domain, domainNumber, questionCount, difficulty) {
+  createPrompt(exam, domain, domainNumber, questionCount, difficulty) {
     const difficultyDescriptions = {
       beginner: "Entry-level questions focusing on basic concepts and fundamental AWS services",
       intermediate: "Intermediate questions requiring practical application and best practices",
       advanced: "Advanced questions with complex multi-service scenarios and architectural decisions"
     }
 
-    return `Create ${questionCount} AWS SAA-C03 exam questions for Domain ${domainNumber}: ${domain.name}
+    return `Create ${questionCount} ${exam.name} (${exam.id}) exam questions for Domain ${domainNumber}: ${domain.name}
 Difficulty: ${difficulty}
 
 Subdomains: ${domain.subdomains.join(', ')}
@@ -119,16 +125,13 @@ Subdomains: ${domain.subdomains.join(', ')}
 REQUIREMENTS:
 - Scenario-based questions with realistic business contexts
 - Focus on AWS Well-Architected Framework (Security, Reliability, Performance, Cost, Operations)
-- Test architectural decisions, not definitions
+- Test ${exam.focus}, not definitions
 - Include troubleshooting and comparison scenarios
-- Use patterns like "A company needs...", "What is the MOST cost-effective...", "Which provides HIGHEST availability..."
+- Use patterns like ${exam.questionPatterns}
+- Distribute the correct answer evenly across A, B, C, and D (do not favor any letter)
 
 KEY FOCUS AREAS:
-- Multi-AZ vs Single-AZ, Instance store vs EBS, Public vs Private subnets
-- Security groups vs NACLs, IAM roles vs users vs resource policies
-- S3 storage classes, Database choices (RDS/Aurora/DynamoDB/RedShift)
-- Load balancers (ALB/NLB/CLB), Auto Scaling, CloudWatch
-- VPC networking, Disaster recovery strategies
+${exam.keyFocusAreas.map(a => `- ${a}`).join('\n')}
 
 DISTRACTOR GUIDELINES:
 - Real AWS services that aren't optimal

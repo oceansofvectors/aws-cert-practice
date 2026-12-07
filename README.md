@@ -1,11 +1,15 @@
-# AWS SAA Practice Test Generator
+# AWS Certification Practice Test Generator
 
-An AI-powered React application that generates personalized practice tests for the AWS Certified Solutions Architect - Associate (SAA-C03) certification exam.
+An AI-powered React application that generates personalized practice tests for AWS certification exams. Supported exams (pick one from the dropdown on the setup screen):
+
+- AWS Certified Solutions Architect - Associate (SAA-C03)
+- AWS Certified CloudOps Engineer - Associate (SOA-C03)
 
 ## Features
 
-- **AI-Generated Questions**: Uses OpenAI GPT-4o-mini to create realistic, scenario-based questions
-- **Domain Coverage**: Covers all 4 AWS SAA-C03 certification domains with proper weighting
+- **AI-Generated Questions**: Uses OpenAI GPT-6 Luna to create realistic, scenario-based questions
+- **Multiple Exams**: Choose the exam you're studying for; domains and question style follow that exam's official guide
+- **Domain Coverage**: Covers every domain of the selected exam with official weightings
 - **Customizable Difficulty**: Choose from beginner, intermediate, or advanced difficulty levels
 - **Interactive Quiz Interface**: Modern, responsive UI with timer, progress tracking, and question flagging
 - **Detailed Analytics**: Comprehensive performance analysis by domain and subdomain
@@ -15,7 +19,7 @@ An AI-powered React application that generates personalized practice tests for t
 
 - **Frontend**: React 18 with Vite
 - **Styling**: Tailwind CSS with custom AWS-themed colors
-- **AI Integration**: OpenAI API (GPT-4o-mini)
+- **AI Integration**: OpenAI API (GPT-6 Luna)
 - **Icons**: Lucide React
 - **Build Tool**: Vite with Hot Module Replacement
 
@@ -62,7 +66,7 @@ src/
 │   ├── QuizSetup.jsx   # Configuration and setup
 │   └── Results.jsx     # Results and analytics
 ├── constants/
-│   └── awsDomains.js   # AWS SAA-C03 domain definitions
+│   └── exams.js        # Exam definitions (domains, weights, prompt focus)
 ├── services/
 │   └── openaiService.js # OpenAI API integration
 ├── App.jsx             # Main app component
@@ -74,7 +78,7 @@ src/
 
 ### AWS SAA-C03 Domains
 
-The application covers all 4 certification domains with official weightings:
+The Solutions Architect exam covers 4 domains:
 
 1. **Design Resilient Architectures** (30%)
    - Multi-tier architecture solutions
@@ -98,6 +102,18 @@ The application covers all 4 certification domains with official weightings:
    - Cost-effective compute and databases
    - Cost-optimized networking
 
+### AWS SOA-C03 (CloudOps Engineer) Domains
+
+1. **Monitoring, Logging, Analysis, Remediation, and Performance Optimization** (22%)
+2. **Reliability and Business Continuity** (22%)
+3. **Deployment, Provisioning, and Automation** (22%)
+4. **Security and Compliance** (16%)
+5. **Networking and Content Delivery** (18%)
+
+### Adding Another Exam
+
+Add an entry to `EXAMS` in `src/constants/exams.js` with its domains, weights, and subdomains (task statements) from the official exam guide, plus `expertRole`, `focus`, `questionPatterns`, and `keyFocusAreas` to steer question generation. It shows up in the dropdown automatically.
+
 ### Quiz Settings
 
 - **Question Count**: 1-200 questions (default: 100)
@@ -117,7 +133,7 @@ The application covers all 4 certification domains with official weightings:
 
 ## API Integration
 
-The app uses OpenAI's GPT-4o-mini model to generate questions. Key features:
+The app uses OpenAI's GPT-6 Luna model (`gpt-6-luna`; override with `VITE_OPENAI_MODEL`) to generate questions. Key features:
 
 - **Prompt Engineering**: Sophisticated prompts ensure realistic, exam-quality questions
 - **JSON Response Handling**: Robust parsing with error handling and retry logic
@@ -160,7 +176,7 @@ The app uses OpenAI's GPT-4o-mini model to generate questions. Key features:
 1. **OpenAI API Errors**
    - Verify API key is valid and has credits
    - Check network connectivity
-   - Ensure API key has GPT-4 access
+   - Ensure API key has access to `gpt-6-luna`
 
 2. **JSON Parsing Errors**
    - Usually indicates API response formatting issues
@@ -174,7 +190,7 @@ The app uses OpenAI's GPT-4o-mini model to generate questions. Key features:
 
 ### Environment Variables (Optional)
 
-While the app prompts for API keys, you can set defaults:
+Copy `.env.example` to `.env.local` and set your key; the setup screen pre-fills it (restart `npm run dev` after editing):
 
 ```bash
 # .env.local (not committed to git)

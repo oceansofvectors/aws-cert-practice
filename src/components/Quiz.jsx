@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { Clock, ChevronLeft, ChevronRight, Flag, AlertTriangle } from 'lucide-react'
-import { getDomainByNumber } from '../constants/awsDomains'
+import { getDomainByNumber, getExam } from '../constants/exams'
 
 const Quiz = ({ questions, config, onComplete }) => {
+  const totalTime = config.questionCount * getExam(config.examId).secondsPerQuestion
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState({})
-  const [timeRemaining, setTimeRemaining] = useState(config.questionCount * 90) // 90 seconds per question
+  const [timeRemaining, setTimeRemaining] = useState(totalTime)
   const [showConfirmFinish, setShowConfirmFinish] = useState(false)
   const [flaggedQuestions, setFlaggedQuestions] = useState(new Set())
 
@@ -102,7 +103,7 @@ const Quiz = ({ questions, config, onComplete }) => {
       total: questions.length,
       domainStats,
       subdomainStats,
-      timeUsed: (config.questionCount * 90) - timeRemaining
+      timeUsed: totalTime - timeRemaining
     }
   }
 
@@ -216,7 +217,7 @@ const Quiz = ({ questions, config, onComplete }) => {
                   Domain {currentQuestion.domain}
                 </span>
                 <span className="text-sm text-gray-600">
-                  {getDomainByNumber(currentQuestion.domain)?.name}
+                  {getDomainByNumber(config.examId, currentQuestion.domain)?.name}
                 </span>
               </div>
               

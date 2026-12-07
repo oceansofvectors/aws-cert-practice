@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
 import { Trophy, Target, Clock, BookOpen, ChevronDown, ChevronRight, RotateCcw, CheckCircle, XCircle, AlertCircle } from 'lucide-react'
-import { getDomainByNumber, getAllDomains } from '../constants/awsDomains'
+import { getDomainByNumber, getAllDomains } from '../constants/exams'
 
-const Results = ({ questions, answers, results, onRestart }) => {
+const Results = ({ questions, answers, results, config, onRestart }) => {
   const [expandedDomain, setExpandedDomain] = useState(null)
   const [showAllQuestions, setShowAllQuestions] = useState(false)
   const [selectedFilter, setSelectedFilter] = useState('all') // all, correct, incorrect, unanswered
@@ -164,7 +164,7 @@ const Results = ({ questions, answers, results, onRestart }) => {
         </h3>
         
         <div className="space-y-4">
-          {getAllDomains().map(domain => {
+          {getAllDomains(config?.examId).map(domain => {
             const performance = getDomainPerformance(domain.number)
             const isExpanded = expandedDomain === domain.number
             
@@ -244,7 +244,7 @@ const Results = ({ questions, answers, results, onRestart }) => {
                   <div key={domain} className="flex items-center justify-between p-3 bg-amber-50 rounded-lg">
                     <div>
                       <span className="font-medium text-gray-800">
-                        Domain {domain}: {getDomainByNumber(domain)?.name}
+                        Domain {domain}: {getDomainByNumber(config?.examId, domain)?.name}
                       </span>
                       <div className="text-sm text-gray-600 mt-1">
                         Current score: {percentage.toFixed(1)}% ({correct}/{total})

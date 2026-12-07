@@ -4,6 +4,7 @@ import QuizSetup from './components/QuizSetup'
 import Quiz from './components/Quiz'
 import Results from './components/Results'
 import Header from './components/Header'
+import { getExam, DEFAULT_EXAM_ID } from './constants/exams'
 
 const VIEWS = {
   SETUP: 'setup',
@@ -17,6 +18,8 @@ function App() {
   const [questions, setQuestions] = useState([])
   const [answers, setAnswers] = useState({})
   const [quizResults, setQuizResults] = useState(null)
+  const [examId, setExamId] = useState(DEFAULT_EXAM_ID)
+  const exam = getExam(examId)
 
   const handleStartQuiz = (config, generatedQuestions) => {
     setQuizConfig(config)
@@ -42,7 +45,7 @@ function App() {
   const renderCurrentView = () => {
     switch (currentView) {
       case VIEWS.SETUP:
-        return <QuizSetup onStartQuiz={handleStartQuiz} />
+        return <QuizSetup onStartQuiz={handleStartQuiz} initialExamId={examId} onExamChange={setExamId} />
       case VIEWS.QUIZ:
         return (
           <Quiz 
@@ -57,11 +60,12 @@ function App() {
             questions={questions}
             answers={answers}
             results={quizResults}
+            config={quizConfig}
             onRestart={handleRestart}
           />
         )
       default:
-        return <QuizSetup onStartQuiz={handleStartQuiz} />
+        return <QuizSetup onStartQuiz={handleStartQuiz} initialExamId={examId} onExamChange={setExamId} />
     }
   }
 
@@ -77,15 +81,15 @@ function App() {
                 <Brain className="w-8 h-8 text-white" />
               </div>
               <h1 className="text-4xl font-bold text-aws-blue">
-                AWS SAA Practice Test
+                AWS {exam.shortName} Practice Test
               </h1>
               <div className="bg-aws-blue p-3 rounded-full">
                 <Target className="w-8 h-8 text-white" />
               </div>
             </div>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              AI-powered practice tests for the AWS Certified Solutions Architect - Associate certification.
-              Get personalized questions covering all 4 domains with detailed analysis of your performance.
+              AI-powered practice tests for the {exam.name} ({exam.id}) certification.
+              Get personalized questions covering all {Object.keys(exam.domains).length} domains with detailed analysis of your performance.
             </p>
           </div>
         )}
@@ -97,10 +101,10 @@ function App() {
         <div className="container mx-auto px-4 text-center">
           <div className="flex justify-center items-center gap-2 mb-2">
             <BookOpen className="w-5 h-5" />
-            <span className="font-semibold">AWS SAA Practice Test Generator</span>
+            <span className="font-semibold">AWS Certification Practice Test Generator</span>
           </div>
           <p className="text-gray-300 text-sm">
-            Powered by OpenAI | Covers all 4 certification domains
+            Powered by OpenAI | {exam.name} ({exam.id})
           </p>
         </div>
       </footer>

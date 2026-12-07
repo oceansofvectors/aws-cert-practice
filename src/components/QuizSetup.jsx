@@ -1,17 +1,26 @@
 import React, { useState } from 'react'
-import { Settings, Key, Loader, AlertCircle, CheckCircle } from 'lucide-react'
-import { getAllDomains } from '../constants/awsDomains'
+import { Settings, Key, Loader, AlertCircle, CheckCircle, GraduationCap } from 'lucide-react'
+import { getAllDomains, getAllExams, getExam, DEFAULT_EXAM_ID } from '../constants/exams'
 import openaiService from '../services/openaiService'
 
-const QuizSetup = ({ onStartQuiz }) => {
-  const [apiKey, setApiKey] = useState('')
-  const [selectedDomains, setSelectedDomains] = useState([1, 2, 3, 4])
+const QuizSetup = ({ onStartQuiz, initialExamId = DEFAULT_EXAM_ID, onExamChange }) => {
+  const envApiKey = import.meta.env.VITE_OPENAI_API_KEY || ''
+  const [apiKey, setApiKey] = useState(envApiKey)
+  const [examId, setExamId] = useState(initialExamId)
+  const [selectedDomains, setSelectedDomains] = useState(() => getAllDomains(initialExamId).map(d => d.number))
   const [questionCount, setQuestionCount] = useState(100)
   const [difficulty, setDifficulty] = useState('intermediate')
   const [isGenerating, setIsGenerating] = useState(false)
   const [error, setError] = useState('')
 
-  const domains = getAllDomains()
+  const exams = getAllExams()
+  const domains = getAllDomains(examId)
+
+  const handleExamChange = (newExamId) => {
+    setExamId(newExamId)
+    setSelectedDomains(getAllDomains(newExamId).map(d => d.number))
+    onExamChange?.(newExamId)
+  }
 
   const handleDomainToggle = (domainNumber) => {
     setSelectedDomains(prev => 
@@ -42,12 +51,14 @@ const QuizSetup = ({ onStartQuiz }) => {
       
       // Generate questions
       const questions = await openaiService.generateQuestions(
+        examId,
         selectedDomains, 
         questionCount, 
         difficulty
       )
 
       const config = {
+        examId,
         domains: selectedDomains,
         questionCount,
         difficulty
@@ -70,6 +81,29 @@ const QuizSetup = ({ onStartQuiz }) => {
           <h2 className="text-2xl font-bold text-aws-blue">Quiz Configuration</h2>
         </div>
 
+        {/* Exam Selection */}
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-2">
+            <GraduationCap className="w-5 h-5 text-aws-orange" />
+            <label htmlFor="exam-select" className="block text-sm font-medium text-gray-700">
+              Certification Exam
+            </label>
+          </div>
+          <select
+            id="exam-select"
+            value={examId}
+            onChange={(e) => handleExamChange(e.target.value)}
+            disabled={isGenerating}
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aws-orange focus:border-transparent"
+          >
+            {exams.map((exam) => (
+              <option key={exam.id} value={exam.id}>
+                {exam.name} ({exam.id})
+              </option>
+            ))}
+          </select>
+        </div>
+
         {/* API Key Input */}
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-2">
@@ -86,7 +120,9 @@ const QuizSetup = ({ onStartQuiz }) => {
             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aws-orange focus:border-transparent"
           />
           <p className="text-sm text-gray-500 mt-1">
-            Your API key is only used locally and is never stored or transmitted to our servers.
+            {envApiKey
+              ? 'Loaded from VITE_OPENAI_API_KEY in your .env.local file.'
+              : 'Your API key is only used locally and is never stored or transmitted to our servers.'}
           </p>
         </div>
 
