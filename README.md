@@ -4,6 +4,7 @@ An AI-powered React application that generates personalized practice tests for A
 
 - AWS Certified Solutions Architect - Associate (SAA-C03)
 - AWS Certified CloudOps Engineer - Associate (SOA-C03)
+- AWS Certified Developer - Associate (DVA-C03)
 - AWS Certified Generative AI Developer - Professional (AIP-C01)
 
 ## Features
@@ -111,6 +112,13 @@ The Solutions Architect exam covers 4 domains:
 4. **Security and Compliance** (16%)
 5. **Networking and Content Delivery** (18%)
 
+### AWS DVA-C03 (Developer - Associate) Domains
+
+1. **Development with AWS Services** (30%)
+2. **Security** (26%)
+3. **Testing and Deployment** (22%)
+4. **Troubleshooting and Optimization** (22%)
+
 ### AWS AIP-C01 (Generative AI Developer - Professional) Domains
 
 1. **Foundation Model Integration, Data Management, and Compliance** (31%)
@@ -130,7 +138,7 @@ Add an entry to `EXAMS` in `src/constants/exams.js` with its domains, weights, a
   - Beginner: Basic concepts and fundamental services
   - Intermediate: Practical application and best practices
   - Advanced: Complex scenarios and architectural decisions
-- **Timer**: per exam (`secondsPerQuestion` in `exams.js`): 90 seconds for SAA and CloudOps, 144 seconds for the GenAI Developer exam (75 questions in 180 minutes)
+- **Timer**: per exam (`secondsPerQuestion` in `exams.js`): 90 seconds for SAA, CloudOps, and Developer, 144 seconds for the GenAI Developer exam (75 questions in 180 minutes)
 
 ## Using the Application
 

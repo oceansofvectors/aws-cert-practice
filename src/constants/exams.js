@@ -123,6 +123,63 @@ export const EXAMS = {
     }
   },
 
+  'DVA-C03': {
+    id: 'DVA-C03',
+    shortName: 'Developer',
+    name: 'AWS Certified Developer - Associate',
+    secondsPerQuestion: 90,
+    expertRole: 'AWS developer',
+    focus: 'application development decisions: writing, securing, deploying, debugging, and optimizing code that uses AWS services',
+    questionPatterns: '"A developer is building an application that...", "Which solution will meet these requirements with the LEAST development effort?", "What should the developer do to resolve this error?"',
+    keyFocusAreas: [
+      'Lambda: event sources, concurrency, layers, environment variables, destinations, error handling and retries, cold starts, memory/timeout tuning',
+      'API Gateway, SQS, SNS, EventBridge, Step Functions; idempotency and event-driven patterns; SDK retries with exponential backoff',
+      'DynamoDB keys, indexes (GSI/LSI), query vs scan, capacity modes, streams, DAX, conditional writes; S3, ElastiCache caching strategies',
+      'IAM roles and policies for applications, STS, Cognito user pools vs identity pools, KMS envelope encryption, Secrets Manager vs Parameter Store',
+      'Security risks of integrating AI services (Bedrock): prompt injection, data exposure, least-privilege access to models',
+      'SAM, CDK, CloudFormation, Elastic Beanstalk, container images in ECR; CodePipeline, CodeBuild, CodeDeploy; canary, linear, blue/green deployments; AppConfig',
+      'CloudWatch Logs, metrics, embedded metric format, X-Ray tracing, CloudTrail; root cause analysis of throttling, permission, and timeout errors'
+    ],
+    domains: {
+      1: {
+        name: 'Development with AWS Services',
+        weight: 30,
+        subdomains: [
+          'Develop code for applications that are hosted on AWS',
+          'Develop code for AWS Lambda',
+          'Use data stores during application development'
+        ]
+      },
+      2: {
+        name: 'Security',
+        weight: 26,
+        subdomains: [
+          'Implement authentication and authorization mechanisms for applications and AWS services',
+          'Implement encryption and manage sensitive data by using AWS services',
+          'Identify and mitigate security risks associated with using and integrating AI services into application development'
+        ]
+      },
+      3: {
+        name: 'Testing and Deployment',
+        weight: 22,
+        subdomains: [
+          'Prepare application artifacts to be deployed to AWS',
+          'Implement and automate application testing in AWS environments',
+          'Deploy code by using AWS continuous integration and continuous delivery (CI/CD) services'
+        ]
+      },
+      4: {
+        name: 'Troubleshooting and Optimization',
+        weight: 22,
+        subdomains: [
+          'Assist in a root cause analysis',
+          'Apply logging, monitoring, and observability best practices',
+          'Optimize applications by using AWS services and features'
+        ]
+      }
+    }
+  },
+
   'AIP-C01': {
     id: 'AIP-C01',
     shortName: 'GenAI Developer',
